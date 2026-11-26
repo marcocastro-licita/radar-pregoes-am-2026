@@ -18,12 +18,21 @@ Transformar os dados públicos do **Portal Nacional de Contratações Públicas 
 - Desconto entre o valor estimado e o homologado
 - **Índice de risco por órgão** (revogação, anulação, suspensão e orçamento sigiloso)
 - Transparência: pregões sem valor estimado divulgado
+- **Preço unitário municipal × federal** de alimentos e água mineral (12.601 itens de 191 pregões)
+
+## 🔎 Principais achados
+- 2.673 pregões eletrônicos, R$ 12,2 bi estimados; Manaus tem 72% do valor, mas o interior responde por metade dos pregões
+- 64% dos pregões são por Registro de Preços (SRP)
+- Desconto mediano de 21% entre estimado e homologado: 28% nos federais e 16% nos municipais
+- 29% dos pregões não divulgam o valor estimado (8% nos federais)
+- Água mineral 20 L, leite em pó e óleo de soja têm preço estimado de 19% a 42% maior nas prefeituras que nos órgãos federais, com enorme dispersão entre municípios
 
 ## 🗂️ Arquivos
 | Arquivo | Conteúdo |
 |---|---|
 | `Radar_Pregoes_AM_2026.ipynb` | Notebook completo (Python) |
 | `pncp_pregoes_AM_2026.csv` | Base extraída da API do PNCP (pregões eletrônicos – UF AM – 01/01 a 25/11/2026) |
+| `pncp_itens_alimentos_AM_2026.csv` | Itens com preço unitário dos pregões de alimentação e água mineral |
 | `Radar_Pregoes_AM_2026.html` | Versão para leitura no navegador, com gráficos |
 
 ## 🛠️ Tecnologias
