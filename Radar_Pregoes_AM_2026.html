@@ -10071,7 +10071,7 @@ Economia total (estimado – homologado): R$ 1.903.133.330,23
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Cruzamento-com-o-Di%C3%A1rio-Oficial-da-Uni%C3%A3o-(DOU)">Cruzamento com o Diário Oficial da União (DOU)<a class="anchor-link" href="#Cruzamento-com-o-Di%C3%A1rio-Oficial-da-Uni%C3%A3o-(DOU)">¶</a></h4><p>Para os municípios em que atuo, foi feita uma busca manual no DOU, Seção 3, de 02/01 a 25/11/2026 (pesquisa.in.gov.br, primeira página de resultados de cada município). O Diário Oficial dos Municípios do AM (AAM) também foi consultado, mas a pesquisa e as edições estavam indisponíveis durante a coleta, por isso esse cruzamento fica para a próxima atualização.</p>
+<h4 id="Cruzamento-com-o-Di%C3%A1rio-Oficial-da-Uni%C3%A3o-(DOU)">Cruzamento com o Diário Oficial da União (DOU)<a class="anchor-link" href="#Cruzamento-com-o-Di%C3%A1rio-Oficial-da-Uni%C3%A3o-(DOU)">¶</a></h4><p>Para os municípios em que atuo, foi feita uma busca manual no DOU, Seção 3, de 02/01 a 25/11/2026 (pesquisa.in.gov.br, primeira página de resultados de cada município). O cruzamento com o Diário Oficial dos Municípios do AM (AAM) está na seção 4.14.</p>
 </div>
 </div>
 </div>
@@ -10233,15 +10233,391 @@ Economia total (estimado – homologado): R$ 1.903.133.330,23
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="4.14.-H6-%E2%80%93-Cruzamento-com-o-Di%C3%A1rio-Oficial-dos-Munic%C3%ADpios-do-AM-(AAM)">4.14. H6 – Cruzamento com o Diário Oficial dos Municípios do AM (AAM)<a class="anchor-link" href="#4.14.-H6-%E2%80%93-Cruzamento-com-o-Di%C3%A1rio-Oficial-dos-Munic%C3%ADpios-do-AM-(AAM)">¶</a></h3><p>O diário da AAM mudou de endereço para **<a href="https://www.diariomunicipal.com.br/aam/**">https://www.diariomunicipal.com.br/aam/**</a> (o antigo, diariomunicipalaam.org.br, não retorna mais as publicações). Na nova plataforma, a pesquisa é aberta e sem captcha. Foram coletadas todas as matérias com a palavra "pregão" publicadas em 2026 (até 26/11) pelas prefeituras de <strong>Coari, Parintins, Manacapuru, Beruri e Tefé</strong>: 763 matérias, das quais 300 avisos (licitação, suspensão, reabertura, revogação etc.). De cada aviso foram extraídos o número do pregão, a data de circulação no diário e a data da sessão. Depois, cada pregão foi ligado ao registro correspondente no PNCP pela semelhança do objeto e pelas datas (arquivo <code>aam_x_pncp_pregoes_2026.csv</code>).</p>
+<p>Para cada pregão, medimos: (1) quantos dias úteis o PNCP levou para publicar, contados do <strong>primeiro aviso na AAM</strong>; (2) se o PNCP só publicou <strong>depois da data original da sessão</strong>; (3) o prazo entre o primeiro aviso na AAM e a sessão.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c33">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'aam_x_pncp_pregoes_2026.csv'</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">';'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8-sig'</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s1">'primeiro_aviso'</span><span class="p">,</span> <span class="s1">'sessao_1'</span><span class="p">,</span> <span class="s1">'pub_pncp'</span><span class="p">])</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'municipio'</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">pregoes_na_AAM</span><span class="o">=</span><span class="p">(</span><span class="s1">'num'</span><span class="p">,</span> <span class="s1">'size'</span><span class="p">),</span> <span class="n">localizados_no_PNCP</span><span class="o">=</span><span class="p">(</span><span class="s1">'pncp'</span><span class="p">,</span> <span class="s1">'count'</span><span class="p">),</span>
+        <span class="n">PNCP_mesmo_dia_ou_antes</span><span class="o">=</span><span class="p">(</span><span class="s1">'atraso_pncp_du'</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="p">(</span><span class="n">v</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+        <span class="n">PNCP_1_a_5_du_depois</span><span class="o">=</span><span class="p">(</span><span class="s1">'atraso_pncp_du'</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+        <span class="n">PNCP_mais_5_du_depois</span><span class="o">=</span><span class="p">(</span><span class="s1">'atraso_pncp_du'</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="p">(</span><span class="n">v</span> <span class="o">&gt;</span> <span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+        <span class="n">PNCP_apos_sessao_original</span><span class="o">=</span><span class="p">(</span><span class="s1">'apos_1a_sessao'</span><span class="p">,</span> <span class="s1">'sum'</span><span class="p">),</span>
+        <span class="n">mediana_atraso_du</span><span class="o">=</span><span class="p">(</span><span class="s1">'atraso_pncp_du'</span><span class="p">,</span> <span class="s1">'median'</span><span class="p">),</span>
+        <span class="n">suspensoes</span><span class="o">=</span><span class="p">(</span><span class="s1">'n_suspensao'</span><span class="p">,</span> <span class="s1">'sum'</span><span class="p">),</span> <span class="n">reaberturas</span><span class="o">=</span><span class="p">(</span><span class="s1">'n_reabertura'</span><span class="p">,</span> <span class="s1">'sum'</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s1">'pregoes_na_AAM'</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>pregoes_na_AAM</th>
+<th>localizados_no_PNCP</th>
+<th>PNCP_mesmo_dia_ou_antes</th>
+<th>PNCP_1_a_5_du_depois</th>
+<th>PNCP_mais_5_du_depois</th>
+<th>PNCP_apos_sessao_original</th>
+<th>mediana_atraso_du</th>
+<th>suspensoes</th>
+<th>reaberturas</th>
+</tr>
+<tr>
+<th>municipio</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Coari</th>
+<td>89</td>
+<td>89</td>
+<td>13</td>
+<td>53</td>
+<td>23</td>
+<td>13</td>
+<td>2.0</td>
+<td>19</td>
+<td>20</td>
+</tr>
+<tr>
+<th>Parintins</th>
+<td>60</td>
+<td>60</td>
+<td>60</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<th>Beruri</th>
+<td>27</td>
+<td>25</td>
+<td>23</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>-1.0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<th>Manacapuru</th>
+<td>16</td>
+<td>16</td>
+<td>0</td>
+<td>11</td>
+<td>5</td>
+<td>0</td>
+<td>5.0</td>
+<td>9</td>
+<td>4</td>
+</tr>
+<tr>
+<th>Tefé</th>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>-22.5</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c34">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">ordem</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'Parintins'</span><span class="p">,</span> <span class="s1">'Beruri'</span><span class="p">,</span> <span class="s1">'Manacapuru'</span><span class="p">,</span> <span class="s1">'Coari'</span><span class="p">]</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">municipio</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">ordem</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">x</span><span class="o">.</span><span class="n">atraso_pncp_du</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">v</span><span class="p">[</span><span class="s1">'faixa'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">atraso_pncp_du</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="mi">999</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">999</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s1">'PNCP no mesmo dia ou antes'</span><span class="p">,</span> <span class="s1">'PNCP 1 a 5 dias úteis depois'</span><span class="p">,</span> <span class="s1">'PNCP mais de 5 dias úteis depois'</span><span class="p">])</span>
+<span class="n">t</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">municipio</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">faixa</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="s1">'index'</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">ordem</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">stacked</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="p">[</span><span class="s1">'#55A868'</span><span class="p">,</span> <span class="s1">'#DD8452'</span><span class="p">,</span> <span class="s1">'#C44E52'</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s1">'Quando o pregão chega ao PNCP, contado do 1º aviso no diário da AAM (2026)'</span><span class="p">);</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s1">'</span><span class="si">% d</span><span class="s1">os pregões'</span><span class="p">);</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s1">''</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'lower center'</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.45</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Pregões de Coari publicados no PNCP só depois da data original da sessão:'</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">apos_1a_sessao</span><span class="p">][[</span><span class="s1">'municipio'</span><span class="p">,</span> <span class="s1">'num'</span><span class="p">,</span> <span class="s1">'primeiro_aviso'</span><span class="p">,</span> <span class="s1">'sessao_1'</span><span class="p">,</span> <span class="s1">'pub_pncp'</span><span class="p">,</span> <span class="s1">'n_suspensao'</span><span class="p">,</span> <span class="s1">'n_reabertura'</span><span class="p">]])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
+<img alt="No description has been provided for this image" class="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8QAAAHgCAYAAABjDqT+AAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvgI3uAAAAAAlwSFlzAAAPYQAAD2EBqD+naQAAgCdJREFUeF7t3QeYVNX9+P+zCCjYe+/GhiBi773F2GOJXdSo0cRu1NiNUaNibzF2LFFjL4nGlti7omBHRQVBVFREEZj/8z6/75n/3cvM7Oyyu7J736/n2Qd2duaWc88993xOm4ZSqVQKkiRJkiQVTJeCna8kSZIkSZEBsSRJkiSpkAyIJUmSJEmFZEAsSZIkSSokA2JJkiRJUiEZEEuSJEmSCsmAWJIkSZJUSAbEkiRJkqRCMiCW1OG8/fbb4dtvv43H/emnn4Zhw4Z1uHOQJFX22WefhWOPPTY899xzJpGkNte1zfcgtYNSqRT++9//hqeffjp88cUXYcYZZwwrrLBC2GyzzcK0007bDkcw5TbYYIOw0UYbheOOO27KN9aJXXvtteHvf/97aGhoCBdddFG45ZZbQq9evcLuu+/ermd92mmnhcceeyw8+uij7brfjuSf//xn+Prrr+Mhc71mm222sOiii4bll1++0Wncfffd8b7l9ZVWWqnR33idv6+11lphqaWWmuz0X3jhhfC///0vDB8+PHTp0iUstthiYcMNNwxLLLFE+b3/+c9/wkcffVT+faaZZgoLLrhgWHnllcM000zTkZK0zdx8883hL3/5SyxDKT/byoMPPhiOPvro8MADD8Rr0BomTZoU3n///fDGG2+EL7/8smI+wvjx48Ott94a3nzzzTDHHHOEX//612HhhRdujUOoW3ul89Tk3HPPDXfccUd46qmnyofFfb7XXnuFgw8+eLJDnTBhQjj88MPD7LPPHu/Rej377LNhv/32CzfeeGPo06dPvR9rNhpgf/nLX4a//vWvYfPNN2/255tyww03xLz6m9/8JvTs2bPm23/88cd4vpRje+yxRyxn8x5++OHw8ccfh1lnnTVst912k/39u+++C//4xz/i62uuuWZYeumlmzrEMHLkyLD11luHAQMGhNVXX718fz355JPh5Zdfjn/nHltllVXCeuutV3F733zzTbwfaeCmzNl0003Dqquu2ui91O3Y3jPPPBM++eSTMMMMM4RlllkmbLXVVqFbt24Vt8u+eWa899578T08C7hOc889d3z/0KFDww477BAGDhxY17mqGAyI1eFRATrooINiobnIIovECveHH34YA6ULLrggXHLJJbEAndrxYKMioNqoUJ9//vnhhx9+CAcccEB8kB555JHtnmw//fRTvGaq7sorr4yVx1lmmSW+ieCYPE5j1YUXXhjmmmuu+Pp1110Xg5T55psv/Pvf/w7du3cvb5RAl4onQWw2IOa+p9JMRYmK15JLLlluGKOStueee5Ybl6iM03BBBRuMLuDaETyfd955HaZSNGjQoBjEXX755WH99ddv1aw3ceLEWAmnAtqWCF7ZD/+2Bo6b4Or7778vb46gKN+wAl7nviVwGDJkSNh2223DbbfdFhZffPHWOJS6ELh0lEba1sI9ny8rSYNqjVHck3zmnHPOiY1c9eK9bLdSUNiaWjsPZ1GP+fOf/xxfqhbAZj300EPhrLPOii8RyOYDStx+++3h8ccfj+lD8DrvvPM22gbPVMpYnHzyyXWVh9StaExKwTAItt99993Y0MU+aKy86qqrYmPmpZde2ijff/755zHg55nA3z/44IMY2FOm77///uXjO/744+PxU3Zzn3711VexweCKK64I11xzTZh//vkbnQsdI4cddlgsF5ZddtmY7+6///74HhpgQB1x3XXXDWeeeWZsYJdgQKwOjcrNb3/729jCSCV4iy22KJ8PFWwCJgrBe+65p9w6qI6NBxiVHh7u9GY1p8Kk9kcQS0AK7lcqSFR46Y2kYSOh5Z9hkjfddFO54lINARX3/VtvvRVOOeWUsOOOO5bzAZXVf/3rX/Enq0ePHuUeKt5DJZCGFHorKR/UMRH8ULFebrnlYoPKTjvtVPFE6D0k2HjiiSfiSAVGD9FTRKMNFeP2Ql7lp+iyvcVZNHTSk0fAwz3bHPRGvvjii835yFSHspIGRNKA/1fq0c3iPQSKY8aMif+vFBCDRkPKvbvuuisceOCBjbbBSB4aFN9555260oNglu2kQDyhh5ey/Re/+EV8if3RqEGZT2/sPvvsU37vGWecERs12XdqkDrhhBPiMyE7wof7esstt4znlRo6GF1C4Mz+aVhNaHz9wx/+EPr27Ru3kxpiyVOkT9auu+4ay43XX3+9TUcTqOMwIFaHRqFMrwmV2mwwDIbREiTvtttucWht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vj5u3LjSlltuWdpss83K7/vmm29K/fr1K+26666l77//Pr7O9vfbb7/4+VNOOaX83oEDB8bXrrrqqvJr77//fmnVVVctbbvttjXPmW2uvfbapU022aTReZ522mlxm4888kjNz996663xfRz76NGj43s592OPPba01FJLlQYNGlT+/FZbbRXfe9FFFzXa5jPPPBNfv+CCC+JnMXHixLiN5ZZbrvT555/H1z744IOYnocddlhpwoQJ5bTbY4894ucvueSS8nZHjBhRPp7ksccei8d05513ll97/PHH42c537Rvrjfpseaaaza6ppXstddepb59+5ZefPHFRn/++OOPy7+fcMIJcR+HH354afz48fH1b7/9trThhhuWdtxxx/L7eG211VaL58P/k/vvvz9+/t577y2nL8e38cYbl0aNGlV+H+nK+3beeefyaz/99FPprbfeanRspM1aa60Vj6cp5KOU/5KLL7447ufdd9+dbN933HFH+bU33ngjpk3//v2b2k1p0003nSyvck9x/bN5mP+n34866qjSCiusUL7Or7/+ejwu8mTC33/96183uf/kwAMPjMec9fXXX8e8sOKKK8b0bA7OoVevXjENsteU+47rgC+//DLuc4cddii/h/0ccsghk91DnDvn+Le//a18GNwX7OPUU08tv5bS4tFHH53scLmmlDlZ3HvcG2wrGTBgQNwX5V3y9NNPl5Zeeun4+pgxY+LLnAvpwzVM+ZF7iTKK93GP1XLNNdfE9919993lt1FucO15/cMPP4yvs032sc4665Q++eST8nvPP//8+L7sfd0U7nE+Q3mcx/Wm7OR+4jq8+eabpZVWWqnR8VUybNiw+NksjimfBkcccUS8z1NZkGy33XbxJ7nhhhsapTPXkm299tprjfZBmqeyi+vOdaSMTHmVZ8n2228f74WvvvqqZtL8/ve/Lz9fKINBuc7x7r///uXPkoeWXXbZ0m9/+9tyGUk5sdtuu8Xr9tlnn9XcD2VPnz59YtomlB2cH/dZFtsjLyYcT7p3Espf7gHyUjJ48OC4Pa7dkCFDGm3zqaeemuwZvvfee8f7kM8lt912W3wfZV4tL7zwQnzf6aefXn4bz60NNtggvn7fffeVX//oo48alQW4/vrr4/tefvnlmvtJSGfuhYT6BPdFumZZ5A2OI1sOU9/YaaedJtsX15P6ALbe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PfTEEgx/9NFHYeDAgeH111+Pw7v5HO/FzDPPHM4555zwyiuvhEGDBoWbb745PPXUU+Fvf/vbZMfE/i+55JL4vquvvjo8++yz4bLLLmvR1bjlllvCsssuG5588snw3//+N3Tr1q1F25EkSZIkTbkWBcQEpr/61a/Kw6YJXlddddUw33zzTXZESyyxROzxJQjF4osvHv7whz/EgPCnn35q9P4ddtgh9qQSbNNDuvXWW8dgNllooYXClltuGWaZZZb40sILLxyOOOKIGCB/++238bXHH388vP322+H000+Pc5w51hlnnDEG6927d4/voZea3uWePXvGOc/0ENNr/Z///Gey499nn33i33nfmmuuGd9HTzaBd3MxnJzGgTnnnDPMPffccZuSJEmSpJ9HsxbVymI4M8N+Ga587733hqOOOqriGTBHlsW2eA9zdhlmTTDJDz3ACy64YPlz9J5mMSf5iy++KL/EnNtbb7013HXXXeHTTz+NPc1p/i6/L7300uGNN96IgW92wa+87777Llx11VUxeP7888/j0GWCc+ZH5xEMZ/E7PcTMJ15ggQWaddX69u3brPdLkiRJktpOiwNigk96PAmECXKZJ1wJwSPB5zHHHBN69+4de2UZ7kxPKYFoVurBzcouWHXdddeF8847L87bXWGFFeK2hg4dGodZp95mtjnttNPW7H099thj46JWRx55ZFh00UVjjzQB+xVXXDHZKfC3rB49esRfs/On89LiYHnTTz99XVey2uclSZIkSa1nisbsMgyZebgMiU6BYt7DDz8ch0LvuOOOYZlllonDnGsFk7UwZ3irrbYKu+66a+xNXmSRRRotcAV6nBk+XWlFaBA4P/bYY+Hggw+Ow7MJ6jmmr7/+uuKuP/zww0avE4Aj9Q4zHDu/SnW1fVcywwwzTNHnJUmSJEktM0UB8U477RRuv/32OI+3GubwZgNEvq+YHuOWYFvZr1Bi6POVV17ZaFP0VNNzfNZZZzXqgWYla3qbGRbN3N3sdgh6mQddCceaVqdmfzfccENcnTo1ADAnmjnLadVs9lGpp7kaPk+PeRoazlDySot7SZIkSZJaV4uHTIOgkGHQtey2225xuDS9uswJZgEsFuB6//33m30mbOuQQw6JX7U0//zzxwW3Vl555RhQJrPNNls4++yzY5BOz3WfPn1ijzHvZSVphi1zLKwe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iNXxvfDCC6Ull1yydMstt5RP5oQTTij17du3NHr06I5/gvpZ3HrrraWnnnqqvO/vv/++tP/++5d69epVGjFiRPn1f/7zn6Wlllqq/N6ffvqp1L9//9IGG2wQ/y81xzHHHFM68MADY5l2xRVXNPqoeU1TatKkSaXf/OY3pc0226w0bNiw8uZ4Vo4ZM8ZyTa3mwQcfjOXYAw88UN7ms88+G18bOHCgeU0tdt5555Uefvjh0o033hjz09tvvz3ZtuqNDQYMGFBafvnlS++9917cxrffflvaYostSrvttluLj6+jcQ5xJ3HnnXfGYazZXruDDjooDqN46KGHOslZqr2RnxginfTo0SPsvffesTeFlsSE/NevX7/ye2kFP+CAA+Jwa4bwS/V66qmnwqOPPhqOP/74ih8xr2lKkccYwnrKKaeEBRZYoLy52WabLU73sFxTa2HUAZhClKy66qoxnzGKz7ymljr00ENjL3G1KWyoNzbgfZtvvnmcogRGBe61117h+eefj/W4IjAg7iSYH9CnT5/Qpcv/f0nnnnvuMP/888e/Sa3liy++iJtK84OZdfHGG2/EYTZZ/E5+NP+pXkz1OOGEE8If//jHMPvss0/2MfOaWsMTTzwRZplllrDsssuG22+/PVxyySXhgQceiNNBEvOaWgNTiMA89IR1NpgWwrBpmNfUVuqJDT7//PP4k6/DpbxLfi0CF9XqJEaNGlUuXLMIWvib1BoIWC666KJYUC633HJxk999910ciZBvpWRu1Mwzz2z+U93OOeecsPDCC4ftttsu/Pjjj5N9zrym1sC8O3rott1227gAJY3HV155Zbj00kvDzTffHBeSMa+pNayyyirh1FNPDSeeeGKcq87oqTfffDMcffTRYbPNNvMZqjZVT2yQYoT8IqipTleUGMIe4k6C1eHyK2OC1xjeKk0p8hgLHI0ZMyacffbZ5c2l/DXNNNNMtgvyX7bXRaqGlczvuuuuWHmsxrym1vDDDz/EFcwZunr//feHa665Jtx6661xeCsNfjCvqTXw/KOXjjw3xxxzxJEv9AizsBaNLuY1taV6YgPeg3wMkX4vSgxhD3EnMf3008feuzxey86RklqCr4ogGH755ZfD9ddfHxZccMHyZsh7oJe4Uv6r9jUAUsIDmZXLWU2aVml6h1NDCn/j92mnnda8plaRyqz99tsvrqQKVmflqwqZXwzLNbUGRh6w+u8999xTXq2X1fO33HLLcMEFF8Ryz7ymtlJPbJDyXz6GSL8XpQ5nD3EnwVfi0OKdxXL/DA3zu4g1JQiGjzrqqPDkk0+Gv//972HppZdutDkClXnmmae8eEjCMBuCZIbASrWQT1hg5vzzz49rIfCTvq6LSiO/83A2r6k1pK8RYUpHFvOK0xoJ5jW1BhaV5JmZ/eoaGv1YhJIFi2BeU1upJzag04z1XvIxRFr0rSgxhAFxJ7HWWmvFITjpYY5nn302Dsnhb1JL0Khy7LHHhsceeywGwwQmlay55poxYM4Oj/7Pf/4Te1+yq1RLldBC/Y9//KPRz8CBA+Nbd9lll/g6K5zDvKYptfbaa8dN8MzMYmjroosuWn7JvKYpxRBpFixKw1LBkOlPP/00DqFOzGtqC/XEBjxbWeCNb3fIeuSRR0LPnj3Li2t1dgbEncROO+0UFwk57LDD4kP96aefjos4sPjR6quv3knOUu2NHru77747DiVkIRCClPTDF7cnfKE7q2ayOvCQIUPiV33x2a222qrR8GqpEuaf9+3bt9FPanyZd9554+tpBX3zmqbUaqutFucP87VLVPpYJf+kk04Kb731Vujfv7/lmlrN1ltvHUaMGBGfja+++mqsn7GS/ttvvx3/5jNULfWvf/0r1sdYNR+sh8DvadoH6o0NDjzwwJg3zzjjjPDOO++E2267Ldxwww3xeTvddNO19BA7lAa+OLlDHbGqooDloU6hSwVz/fXXjw/8Sl9fItWDBY5oXKmEOcUbb7xx+U98rcTpp58e3n333ViAEgwfd9xx5Z49qTkYbUAeIkDZcccdG33UvKYp9fXXX4c///nP4d///nfMa6yLcPDBB4dtttnGvKZWRaBy+eWXh6FDh8ZRV+Q1yjWClSzLNTUHHWB0QORtsMEGcRXzpN7Y4L777gsDBgyIoxdYaX/XXXcNhxxySKOvc+3MDIg7IR7uBMSVVv2V2hr5j68ySYvVSG3FvKYpRYBCPmqqF8S8pinFehz0QVX6RpAs85raQr2xASuiN1UedkYGxJIkSZKkQnIOsSRJkiSpkAyIJUmSJEmFZEAsSZIkSSokA2JJkiRJUiEZEEuSJEmSCsmAWJIkSZJUSAbEkiRJkqRCMiCWJBXKyJEjw6OPPhreeuutiuf9448/hnvuuSd8/fXXU5Qur7zySjjssMPCF198MUXb6SxeeumlsPHGG4c//OEP4bvvvgsXX3xx+Pvf/95ZTk+S1EEZEEuSCuOJJ54Im222WbjuuuvCnnvuGf785z9Pdu5XXHFFGDhwYJh55pmnKF0+++yz8MADD4SxY8dO0XY6i7/97W9h7733DvPMM0/Ybrvtwk033RRWXnnlznJ6kqQOqmsHPW5Jkprt1FNPDfvtt1848MADwzvvvBO22mqrsO2224ZevXrFbX388cfh6quvjgFxQ0NDs7ev6nbZZZew/PLLh1lmmSVssskmoUePHuV0lyTp52JALEkqhC+//DJ88sknYe21147nu+SSS4b55psvDBo0qByY0WO8zTbbhOWWW67ZacJQ7MGDB4eZZpop9O3bt+bnP/zwwzB06NDQs2fP0KdPnxgc5tGz/Pbbb8eh2/RWL7XUUmGGGWaoud0xY8aE8ePHhznnnDN8/vnncVg4x8M+pplmmvJnS6VS/PuMM84Ypp9++jBkyJAwfPjwsOKKK5Z7xn/44YeYNt9++21YeOGFw+KLL15x36NHjw5vvPFGPBfOm22T1rPNNlvo3r17+TPrrrtu+PTTT8Orr74app122rD00ktXPReGrbPvb775Jiy00EJhiSWWmOy97If0GTFiRNwe75t//vmbfd0kScVmQCxJKoQUEE6aNKl8vhMnTiy//p///CcGYWeffXaz04Ne5XPPPTdMmDAhbm+RRRaJgXUeweWRRx4ZHn/88dClS5d4LASsJ598cthiiy3Kb2eo9UknnRQDwummmy4Gp926dQs33nhj7GWt5rTTTguvvfZa2GmnncKAAQNiLzfHRPDPkOV55503fpTjIEA96KCDwtNPPx3nO4PzWHPNNcPtt98ezjrrrLh/zod0WmeddeI2CaITjueMM84IP/30U+jatWuYa665Qv/+/WPDAn9baaWV4lsJcI8//vg4NzudN40ARx11VNh1110bnc7dd98d/vKXv8SGgLTvNdZYI5x//vnlYJ0g+Le//W0MiAm6OUfScp999glHH310s6+fJKm4nEMsSSoEelnp5XzwwQfj+b788suxV3eFFVYI48aNi0EYwWpz5w7/73//i8EjAe1zzz0XXnzxxTgUm0Wj8o499tjw1FNPxSCSntJHHnkk9pQSGBKMgx7e4447Lgagzz//fAxwOdYLLrgg9ro2hZ7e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p7bYYotwww03lIOZK664orxvysHNN988/OEPf2iykjZixIjw17/+Ney5556xfGO7be2aa65pVKan8r2lD/9//vOf4aqrriof9rPPPhtOPfXUtj6NRqhAHXHEEWH77bcPv/nNbxr97f333w/nnXdei4OHM888M/z3v/9t9fN54403Yln5cwY1NB6Qj9V6vv/++0b3F2XGzjvvHK699towfvz48o4oU7j3brrppsl2/utf/zr85S9/mex17tFf/epXoV+/fnG7lEnk94cffrj83kMPPbS8fxqItt5661jeUdb8nChHK51TazjnnHPCo48+OsWbeueddyqWjaRpS+Tv8a+++ire80OHDm3J5lrsyiuvjPseMGBA6NLl/w+/CI4pG1va4EfD59/+9rcWH1c1NBKSTq+//nqrb7te1GE5hvbQtT12MjWaVJoUujT8PO0BLdn3Tz/9FCuUf/zjH8NCCy0Uvv3223DPPfeEgw46KJx//vmx4sdNlSqd3FxUDpP0t+xDnwcGFc+PPvooHHDAATEY7tmzZ6y4UOCz3csvvzxugpt4vfXWi4U6D5PXXnstXHLJJbHg4n2a+lDo9unTZ+o7sDZEK+kHH3wQG2w6i9KkSaEh8/BsLy3dL6MUFl988dhgR4DEQ57g75VXXgk33nhjmGaaaWJDHGUV5Qxl0C9+8YvyadHz+8033zQ6zVtuuSWcfPLJsQyiUkEZyH7+97//hYsvvjisscYacZ+UaXz2oosuip+nIZBAg0rvXXfdFRZddNGKyUcr9BNPPBGWXXbZuI3PPvuszZM5NSbmGwV69erVKvsmsJ9zzjlbZVv1evDBB2MaExTnUfnkebLPPvuEaaedtt5Nlp1yyilVr19HR0MMvUdTu5aWCVOqJfslPSljaJCjA4G6z/PPPx8bVqjznHTSSfGwKC94H+XINttsE+tACWUMZVUW9yuNrgTANDhxj9EQTWcDFfeNN944vp062iyzzBKOOuqoeCzk/6uvvjo8/fTTsYd2+umnn9JkaZH1118/lp9TM54bXBPKkfnnn798qK1Vns0222yxfrTEEku0WzLQS00jJWVgjx49Gu2X+jmvL7bYYmHppZdu9jHRCJ3Pp53FyiuvHK9VeyhsQEwwfOGzV4dPv2nf1rr5Z5on/GG1/i2+tmSO3r17x8/TQrnJJpvEyiIBcULh/8gjj8Rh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"/>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Pregões de Coari publicados no PNCP só depois da data original da sessão:
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>municipio</th>
+<th>num</th>
+<th>primeiro_aviso</th>
+<th>sessao_1</th>
+<th>pub_pncp</th>
+<th>n_suspensao</th>
+<th>n_reabertura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>28</th>
+<td>Coari</td>
+<td>2</td>
+<td>2026-01-19</td>
+<td>2026-02-04</td>
+<td>2026-02-12</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>37</th>
+<td>Coari</td>
+<td>11</td>
+<td>2026-03-06</td>
+<td>2026-03-25</td>
+<td>2026-03-26</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>47</th>
+<td>Coari</td>
+<td>21</td>
+<td>2026-04-09</td>
+<td>2026-04-27</td>
+<td>2026-06-15</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<th>51</th>
+<td>Coari</td>
+<td>25</td>
+<td>2026-04-28</td>
+<td>2026-05-14</td>
+<td>2026-06-12</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<th>59</th>
+<td>Coari</td>
+<td>33</td>
+<td>2026-05-12</td>
+<td>2026-05-27</td>
+<td>2026-06-01</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>60</th>
+<td>Coari</td>
+<td>34</td>
+<td>2026-05-21</td>
+<td>2026-06-03</td>
+<td>2026-06-08</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>75</th>
+<td>Coari</td>
+<td>49</td>
+<td>2026-07-02</td>
+<td>2026-07-20</td>
+<td>2026-07-23</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>85</th>
+<td>Coari</td>
+<td>59</td>
+<td>2026-07-23</td>
+<td>2026-08-10</td>
+<td>2026-08-18</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>88</th>
+<td>Coari</td>
+<td>62</td>
+<td>2026-07-28</td>
+<td>2026-08-12</td>
+<td>2026-09-02</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>92</th>
+<td>Coari</td>
+<td>66</td>
+<td>2026-08-17</td>
+<td>2026-08-28</td>
+<td>2026-09-17</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>106</th>
+<td>Coari</td>
+<td>80</td>
+<td>2026-10-20</td>
+<td>2026-11-05</td>
+<td>2026-11-12</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<th>110</th>
+<td>Coari</td>
+<td>84</td>
+<td>2026-10-27</td>
+<td>2026-11-12</td>
+<td>2026-11-13</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<th>112</th>
+<td>Coari</td>
+<td>86</td>
+<td>2026-10-29</td>
+<td>2026-11-16</td>
+<td>2026-11-23</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c35">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Leitura dos resultados</strong></p>
+<ul>
+<li><strong>Parintins:</strong> os 60 pregões aparecem no PNCP no mesmo dia (ou antes) do aviso na AAM. É o padrão esperado.</li>
+<li><strong>Beruri:</strong> o PNCP costuma vir antes da AAM, mas o aviso no diário sai com prazo curto (7 casos com menos de 8 dias úteis até a sessão). Dois pregões avisados na AAM (material didático e merenda escolar) <strong>não foram localizados</strong> como pregão eletrônico no PNCP.</li>
+<li><strong>Manacapuru:</strong> o PNCP vem, em mediana, <strong>5 dias úteis depois</strong> da AAM; há também muitas suspensões, reaberturas e revogações.</li>
+<li><strong>Coari:</strong> o PNCP vem, em mediana, 2 dias úteis depois da AAM, e <strong>13 pregões só chegaram ao PNCP depois da data original da sessão</strong>. Em todos eles houve suspensão e/ou reabertura: a publicação no PNCP veio com o restabelecimento da licitação, ou seja, a primeira rodada do pregão foi divulgada só no diário municipal (e no DOU). Isso explica por que Coari lidera os prazos curtos no PNCP (seção 4.13).</li>
+<li><strong>Tefé:</strong> só 4 pregões aparecem na AAM (um deles presencial); a maioria dos pregões de Tefé é divulgada no <strong>DOU</strong>, não no diário da AAM.</li>
+</ul>
+<p><em>Observação:</em> a ligação entre AAM e PNCP foi feita por semelhança do objeto e datas, o que pode gerar pequenos erros de pareamento; os casos destacados foram conferidos individualmente.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c36">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="%F0%9F%8F%81-5.-Conclus%C3%A3o-Final">🏁 5. Conclusão Final<a class="anchor-link" href="#%F0%9F%8F%81-5.-Conclus%C3%A3o-Final">¶</a></h2><p><strong>H1 – Manaus × Interior: confirmada.</strong> Manaus concentra 72% do valor estimado, mas o interior responde por metade dos pregões e tem municípios de alto volume, como Coari, Parintins, Beruri e Manacapuru. Atuo em todos eles e todos são mercados atrativos, desde que com disciplina de gestão de risco: <strong>não fornecer sem nota de empenho ou contrato assinado</strong>, e atenção especial ao histórico de pagamento de cada órgão. Na minha experiência, atas de registro de preços arrematadas nem sempre geram pedidos, inclusive de merenda escolar. Em Beruri, as disputas apresentaram exigências que já foram objeto de representação aos órgãos de controle.</p>
 <p><strong>H2 – Registro de Preços: confirmada.</strong> 64% dos pregões no Amazonas são SRP, chegando a cerca de 85% em Saúde e Expediente. Para o fornecedor, a ata garante o preço registrado, mas não garante compra. A <strong>adesão à ata ("carona")</strong>, prevista no art. 86 da Lei 14.133/2021, é uma ferramenta legítima: o órgão que adere precisa justificar a vantagem da adesão, demonstrar que os preços registrados são compatíveis com o mercado e obter a concordância prévia do órgão gerenciador e do fornecedor, respeitados os limites legais. Na minha atuação, não utilizo nem recomendo a carona aos clientes: a estratégia é disputar diretamente os pregões.</p>
 <p><strong>H3 – Desconto: confirmada, com diferença relevante entre esferas.</strong> O desconto mediano entre o valor estimado e o homologado foi de 21%: 28% nos órgãos federais e 16% nos municipais. Os órgãos federais, e quem executa recursos federais, seguem uma pesquisa de preços regulamentada (art. 23 da Lei 14.133/2021 e IN SEGES/ME nº 65/2021), baseada numa cesta de fontes como painéis de preços e contratações similares. Nos municípios, o valor estimado costuma vir de cotações com fornecedores, que podem ficar acima do mercado e gerar risco de sobrepreço e, depois, de superfaturamento. A comparação de preços unitários (seção 4.12) dá <strong>indícios</strong> disso em itens específicos: o garrafão de água mineral de 20 L teve mediana 42% maior nas prefeituras que nos órgãos federais, o leite em pó 28% e o óleo de soja 19%, enquanto arroz e açúcar ficaram praticamente iguais. Mais forte que a média é a <strong>dispersão entre prefeituras</strong>: o garrafão de 20 L foi estimado de R$ 6,14 a R$ 60,14. Um exemplo concreto é um pregão de água mineral em Manacapuru que, por sobrepreço, foi objeto de recomendação de anulação pelo TCE-AM.</p>
 <p><strong>H4 – Risco por órgão: confirmada.</strong> O índice aponta órgãos com alta proporção de pregões revogados, anulados ou suspensos. Na prática, o risco vai além do jurídico. <strong>Logística:</strong> municípios distantes, como São Gabriel da Cachoeira, exigem muito planejamento e têm risco real de prejuízo na execução, agravado pela estiagem dos rios. <strong>Demanda:</strong> em Borba, venci a disputa, mas não houve nenhum pedido. <strong>Modalidade:</strong> alguns órgãos só agora migram do pregão presencial para o eletrônico. A Lei 14.133/2021 (art. 17, §2º) estabelece a forma eletrônica como preferencial e admite a presencial só com motivação e gravação em áudio e vídeo. Mesmo assim, há municípios que insistem no presencial e suspendem as sessões repetidas vezes depois do deslocamento dos licitantes, como em Itacoatiara, o que gera custo, afasta competidores e foi objeto de representação recente ao TCE-AM. <strong>Estratégia:</strong> priorizar órgãos com boa logística e histórico de execução, usando o índice de risco como filtro antes de investir numa disputa.</p>
 <p><strong>H5 – Valor sigiloso: confirmada, com efeito duplo.</strong> 29% dos pregões não divulgam o valor estimado, contra 8% nos federais. O orçamento sigiloso (art. 24 da Lei 14.133/2021) tende a estimular a disputa e gerar economia. O problema surge quando ele se combina com um <strong>valor estimado acima do mercado</strong> e com uma <strong>aplicação distorcida da inexequibilidade</strong>. Para bens e serviços em geral, a IN SEGES/ME nº 73/2022 (art. 34) trata propostas abaixo de 50% do valor orçado como <strong>indício</strong> de inexequibilidade, a ser apurado em diligência. Com o estimado inflado, o preço real de mercado passa a parecer inexequível. Exemplo: água mineral 300 ml com preço de mercado de R$ 3,00 (R$ 1,90 no atacado) e valor sigiloso de R$ 9,00. Alguns municípios agravam o quadro exigindo, sem previsão legal, cotação de frete fluvial assinada pelo responsável da embarcação e nota fiscal de entrada atual do produto. Há ainda o risco de <strong>assimetria de informação</strong>: se o valor sigiloso for conhecido por apenas alguns licitantes, eles sabem até onde baixar o preço sem serem desclassificados.</p>
-<p><strong>H6 – Tempestividade da divulgação: parcialmente confirmada.</strong> No PNCP, 33 pregões municipais (2,6%) foram publicados <strong>depois</strong> do prazo de propostas, com atraso mediano de 28 dias úteis, e outros 56 (4,4%) tiveram menos de 8 dias úteis entre a publicação no PNCP e o fim das propostas. Nos órgãos federais, nenhum caso. Coari lidera os prazos curtos no PNCP (8 pregões), seguida de Santa Isabel do Rio Negro, Tonantins e Nova Olinda do Norte. Nesses processos, a divulgação real aconteceu em outro veículo: no DOU, Coari, Tefé, Parintins e Manacapuru publicam seus avisos de pregão, enquanto os pregões de Beruri não aparecem lá. Isso é muito comum no Norte: o aviso chega ao PNCP só depois da sessão, como formalidade. Em Coari, chama atenção a sequência de <strong>suspensões e reaberturas</strong> em novembro, que obriga a acompanhar o DOU quase diariamente. Também foram encontrados pregões <strong>presenciais</strong> recentes (Benjamin Constant, Juruá e Ipixuna). A hipótese fica parcialmente testada porque o Diário dos Municípios (AAM) estava indisponível durante a coleta. <strong>Consequência prática:</strong> o radar não pode depender só do PNCP; para o interior, precisa monitorar também o DOU e o diário da AAM.</p>
+<p><strong>H6 – Tempestividade da divulgação: confirmada, com comportamentos diferentes por município.</strong> No PNCP, 33 pregões municipais (2,6%) foram publicados <strong>depois</strong> do prazo de propostas, com atraso mediano de 28 dias úteis, e outros 56 (4,4%) tiveram menos de 8 dias úteis entre a publicação no PNCP e o fim das propostas; nos órgãos federais, nenhum caso. O cruzamento com o diário da AAM (seção 4.14), nos cinco municípios em que atuo, mostra perfis distintos: <strong>Parintins</strong> publica no PNCP no mesmo dia do diário; <strong>Manacapuru</strong> e <strong>Coari</strong> publicam primeiro no diário e só depois no PNCP (mediana de 5 e 2 dias úteis), e em Coari <strong>13 pregões só chegaram ao PNCP depois da data original da sessão</strong>, todos com suspensão e/ou reabertura; <strong>Beruri</strong> publica no PNCP antes, mas tem avisos no diário com prazo curto e dois pregões avisados que não foram localizados no PNCP; <strong>Tefé</strong> usa principalmente o DOU. Também apareceram pregões <strong>presenciais</strong> recentes (Tefé, Benjamin Constant, Juruá e Ipixuna). Isso é muito comum no Norte: o PNCP sozinho chega tarde. <strong>Consequência prática:</strong> para o interior, o radar precisa monitorar <strong>o diário da AAM e o DOU todos os dias</strong>, e não só o PNCP; e as suspensões e reaberturas em série (Coari e Manacapuru) devem entrar no índice de risco do órgão.</p>
 <h3 id="Decis%C3%A3o-para-2027">Decisão para 2027<a class="anchor-link" href="#Decis%C3%A3o-para-2027">¶</a></h3><p>Concentrar esforço comercial em <strong>Beruri, Parintins e Manacapuru</strong>, nas áreas de <strong>saúde</strong> (medicamentos e laboratório), <strong>alimentação</strong> (estivas e merenda escolar), <strong>material de expediente, kit escolar e serviços gráficos</strong> e <strong>material de limpeza</strong>. Os dados confirmam a escolha: essas áreas somaram cerca de R$ 3,2 bilhões em pregões no Amazonas em 2026, cerca de R$ 402 milhões só nesses três municípios, com predominância de SRP. A atuação seguirá os filtros do projeto: evitar órgãos com alto índice de risco ou logística crítica, exigir empenho ou contrato antes de fornecer e acompanhar os editais para impugnar exigências sem amparo legal.</p>
-<h3 id="Como-o-radar-ser%C3%A1-usado">Como o radar será usado<a class="anchor-link" href="#Como-o-radar-ser%C3%A1-usado">¶</a></h3><p>A atualização precisa ser <strong>a cada 3 dias</strong>, que é a janela de trabalho depois da publicação de um edital. Nesse ciclo, o radar organiza quatro etapas da assessoria:</p>
+<h3 id="Como-o-radar-ser%C3%A1-usado">Como o radar será usado<a class="anchor-link" href="#Como-o-radar-ser%C3%A1-usado">¶</a></h3><p>A atualização é <strong>diária, de segunda a sexta-feira (exceto feriados nacionais), às 17h de Manaus</strong>. Como parte das prefeituras publica primeiro no diário da AAM ou no DOU e só depois no PNCP (seção 4.14), e os prazos mínimos são de 8 a 10 dias úteis, cada dia perdido reduz o tempo de preparação. Todo dia útil o radar consulta o PNCP e o diário da AAM, filtra os avisos pelas áreas e municípios de cada cliente e gera <strong>um relatório por cliente</strong>, que reviso antes de enviar. Nesse ciclo, o radar organiza quatro etapas da assessoria:</p>
 <ol>
 <li><strong>Selecionar oportunidades</strong> para cada cliente, filtrando por município, categoria e índice de risco.</li>
 <li><strong>Preparar a disputa:</strong> análise do edital, impugnações ou pedidos de esclarecimento e formação de preço.</li>
@@ -10249,12 +10625,12 @@ Economia total (estimado – homologado): R$ 1.903.133.330,23
 <li><strong>Monetizar os contratos</strong> de assessoria com os clientes.</li>
 </ol>
 <h3 id="Aprendizado">Aprendizado<a class="anchor-link" href="#Aprendizado">¶</a></h3><p>O projeto mostrou que os dados públicos do PNCP revelam, <strong>antes da disputa</strong>, tanto oportunidades (onde e o que se compra, em que volume) quanto riscos que podem ser evitados (órgãos com muitas revogações, orçamentos fora do mercado, baixa transparência). A experiência prática continua essencial para interpretar os números, mas os dados permitem decidir com evidência e não só com intuição.</p>
-<p><em>Limitações:</em> o cruzamento com o DOU foi manual e limitado aos municípios de atuação, e o diário da AAM ficou indisponível; a base cobre só pregões eletrônicos (modalidade 6) publicados até 25/11/2026; as categorias e os produtos foram identificados por palavras-chave; o valor homologado só existe para processos concluídos; alguns grupos da comparação de preços têm poucas amostras, por isso os resultados são tratados como indícios.</p>
+<p><em>Limitações:</em> o cruzamento com o DOU foi manual, e o cruzamento com a AAM se limitou aos cinco municípios de atuação, com pareamento por objeto e datas; a base cobre só pregões eletrônicos (modalidade 6) publicados até 25/11/2026; as categorias e os produtos foram identificados por palavras-chave; o valor homologado só existe para processos concluídos; alguns grupos da comparação de preços têm poucas amostras, por isso os resultados são tratados como indícios.</p>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c33">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c37">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10262,6 +10638,7 @@ Economia total (estimado – homologado): R$ 1.903.133.330,23
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h2 id="%F0%9F%93%9A-6.-Refer%C3%AAncias">📚 6. Referências<a class="anchor-link" href="#%F0%9F%93%9A-6.-Refer%C3%AAncias">¶</a></h2><ul>
+<li>AAM – Diário Oficial Eletrônico dos Municípios do Estado do Amazonas: <a href="https://www.diariomunicipal.com.br/aam/">https://www.diariomunicipal.com.br/aam/</a></li>
 <li>Imprensa Nacional – Diário Oficial da União, pesquisa em <a href="https://pesquisa.in.gov.br">https://pesquisa.in.gov.br</a></li>
 <li>PNCP – Portal Nacional de Contratações Públicas, API de Consulta v1: <a href="https://pncp.gov.br/api/consulta/swagger-ui/index.html">https://pncp.gov.br/api/consulta/swagger-ui/index.html</a></li>
 <li>BRASIL. Lei nº 14.133, de 1º de abril de 2021 – Lei de Licitações e Contratos Administrativos.</li>
